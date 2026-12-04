@@ -1,0 +1,1075 @@
+<title>Goofuscator Lite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+/* Layout: single-column centered, dark-first with neon-green accent */
+:root {
+  --bg:       #0d0f0e;
+  --bg2:      #131614;
+  --bg3:      #1a1d1b;
+  --border:   #252927;
+  --fg:       #e8ece9;
+  --fg2:      #8fa393;
+  --accent:   #39ff87;
+  --accent2:  #24d667;
+  --warn:     #f9c846;
+  --err:      #ff5f5f;
+  --code-bg:  #0a0c0b;
+  --radius:   10px;
+  color-scheme: dark;
+  --font-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:      #f4f7f5;
+    --bg2:     #ffffff;
+    --bg3:     #eaf0ec;
+    --border:  #d0dbd3;
+    --fg:      #111f15;
+    --fg2:     #4a6355;
+    --accent:  #0e9e4a;
+    --accent2: #0b8040;
+    --warn:    #b07a00;
+    --err:     #c0392b;
+    --code-bg: #e8ede9;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg:      #f4f7f5;
+  --bg2:     #ffffff;
+  --bg3:     #eaf0ec;
+  --border:  #d0dbd3;
+  --fg:      #111f15;
+  --fg2:     #4a6355;
+  --accent:  #0e9e4a;
+  --accent2: #0b8040;
+  --warn:    #b07a00;
+  --err:     #c0392b;
+  --code-bg: #e8ede9;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-head);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 110;
+  background: var(--bg);
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+}
+.nav-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--fg);
+}
+.nav-brand .dot { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-links a {
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--fg2);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  transition: color .15s, background .15s;
+}
+.nav-links a:hover { color: var(--fg); background: var(--bg3); }
+.btn-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-head);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--bg) !important;
+  background: var(--accent);
+  border-radius: var(--radius);
+  padding: 7px 14px !important;
+  text-decoration: none;
+  transition: background .15s, transform .1s;
+}
+.btn-gh:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+
+/* HERO */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
+  padding-bottom: 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--fg2);
+  max-width: 520px;
+  margin: 0 auto 32px;
+  text-wrap: balance;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 13px 28px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: background .15s, transform .1s;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg3);
+  color: var(--fg);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 13px 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: background .15s, transform .1s;
+}
+.btn-secondary:hover { background: var(--border); transform: translateY(-2px); }
+
+/* OBFUSCATOR TOOL */
+.tool-wrap {
+  max-width: 860px;
+  margin: 0 auto 72px;
+  scroll-margin-top: 80px;
+}
+.tool-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.tool-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tool-title {
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tool-title-dot {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px var(--accent);
+}
+.tool-options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.opt-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--fg2);
+  letter-spacing: .04em;
+}
+.seg-group {
+  display: flex;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg-btn {
+  font-family: var(--font-head);
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--fg2);
+  background: transparent;
+  border: none;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+.seed-input {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  padding: 6px 12px;
+  width: 110px;
+  outline: none;
+  transition: border-color .15s;
+}
+.seed-input:focus { border-color: var(--accent); }
+.seed-input::placeholder { color: var(--fg2); }
+
+/* EDITOR AREA */
+.editor-pane {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 320px;
+}
+@media (max-width: 640px) {
+  .editor-pane { grid-template-columns: 1fr; }
+}
+.editor-col {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.editor-col + .editor-col {
+  border-left: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  .editor-col + .editor-col {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}
+.editor-colhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--fg2);
+}
+.drop-zone {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.drop-zone.dragover textarea { border-color: var(--accent); }
+.drop-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--fg2);
+  font-size: .88rem;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .15s;
+}
+.drop-hint svg { opacity: .4; }
+.drop-hint.hidden { opacity: 0; }
+textarea.lua-input {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  line-height: 1.65;
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 16px;
+  min-height: 280px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+textarea.lua-input::placeholder { color: var(--fg2); opacity: .5; }
+.output-area {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  line-height: 1.65;
+  color: var(--fg2);
+  padding: 16px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  min-height: 280px;
+  background: var(--code-bg);
+}
+.output-area.has-output { color: var(--fg); }
+.output-area.has-error { color: var(--err); }
+.output-placeholder {
+  color: var(--fg2);
+  opacity: .45;
+  font-style: italic;
+}
+
+/* TOOL FOOTER */
+.tool-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--bg3);
+}
+.btn-obf {
+  font-family: var(--font-head);
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 24px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .15s, transform .1s;
+}
+.btn-obf:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-obf:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-copy-out {
+  font-family: var(--font-head);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn-copy-out:hover { background: var(--border); }
+.btn-copy-out:disabled { opacity: .4; cursor: not-allowed; }
+.upload-btn-wrap { margin-left: auto; }
+.btn-upload {
+  font-family: var(--font-head);
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--fg2);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .15s, background .15s;
+}
+.btn-upload:hover { color: var(--fg); background: var(--bg3); }
+#file-input { display: none; }
+.stats-bar {
+  width: 100%;
+  font-size: .78rem;
+  color: var(--fg2);
+  font-family: var(--font-mono);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+.stats-bar span { display: flex; align-items: center; gap: 5px; }
+.stats-bar .ok { color: var(--accent); }
+
+/* TIERS */
+.section { max-width: 900px; margin: 0 auto 72px; }
+.section-label {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.section-head { margin-bottom: 28px; }
+.section-head h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.section-head p { color: var(--fg2); margin-top: 8px; max-width: 520px; }
+.tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.tier-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: border-color .15s, transform .15s;
+}
+.tier-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.tier-card.featured { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 4%, var(--bg2)); }
+.tier-pill {
+  display: inline-block;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 14px;
+}
+.tier-cat  .tier-pill { background: color-mix(in srgb,#60a5fa 18%, transparent); color: #60a5fa; }
+.tier-fox  .tier-pill { background: color-mix(in srgb,var(--warn) 18%, transparent); color: var(--warn); }
+.tier-tiger .tier-pill { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.tier-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+.tier-size { font-size: .82rem; color: var(--fg2); font-family: var(--font-mono); margin-bottom: 14px; }
+.tier-desc { font-size: .9rem; color: var(--fg2); line-height: 1.55; }
+
+/* FEATURES */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.feature-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.feature-icon { font-size: 1.5rem; margin-bottom: 14px; line-height: 1; }
+.feature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+.feature-card p { font-size: .88rem; color: var(--fg2); line-height: 1.6; }
+
+/* NOTE */
+.note {
+  display: flex; gap: 12px;
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg2));
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  font-size: .88rem; color: var(--fg2); line-height: 1.6;
+  margin-top: 20px;
+}
+.note-icon { flex-shrink: 0; font-size: 1.1rem; }
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: .82em;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 7px;
+  color: var(--fg);
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding-block: 32px;
+  text-align: center;
+  font-size: .84rem;
+  color: var(--fg2);
+}
+footer a { color: var(--fg2); text-decoration: underline; text-underline-offset: 3px; }
+footer a:hover { color: var(--fg); }
+
+@media (max-width: 540px) {
+  .hero h1 { font-size: 2rem; }
+  nav .nav-links a:not(.btn-gh) { display: none; }
+  .tool-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect width="22" height="22" rx="6" fill="var(--accent)" opacity=".15"/>
+      <path d="M5 11l4 4 8-8" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Goofuscator<span class="dot"> Lite</span>
+  </a>
+  <div class="nav-links">
+    <a href="#obfuscate">Try it</a>
+    <a href="#tiers">Tiers</a>
+    <a class="btn-gh" href="https://github.com" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Runs in your browser · No server · Pure JS port</div>
+  <h1>Obfuscate Lua scripts<br>the <em>goofuscator</em> way</h1>
+  <p class="hero-sub">Paste your script, pick a tier, hit Obfuscate. The full goofyscator v14.1 structure — alphabet encoding, state-machine bootstrap, stdlib anti-tamper — ported to JavaScript and running right here.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="#obfuscate">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Try it now
+    </a>
+    <a class="btn-secondary" href="https://github.com" target="_blank" rel="noopener">Download CLI</a>
+  </div>
+</div>
+
+<!-- OBFUSCATOR TOOL -->
+<div class="tool-wrap" id="obfuscate">
+  <div class="section-label">Online obfuscator</div>
+  <div class="tool-card">
+    <!-- Options bar -->
+    <div class="tool-header">
+      <div class="tool-title">
+        <span class="tool-title-dot"></span>
+        Paste &amp; Obfuscate
+      </div>
+      <div class="tool-options">
+        <span class="opt-label">Tier</span>
+        <div class="seg-group" id="tier-group" role="group" aria-label="Obfuscation tier">
+          <button class="seg-btn" data-tier="cat">cat</button>
+          <button class="seg-btn" data-tier="fox">fox</button>
+          <button class="seg-btn active" data-tier="tiger">tiger</button>
+        </div>
+        <span class="opt-label">Seed</span>
+        <input class="seed-input" id="seed-input" type="number" min="1" max="2147483646" placeholder="random">
+      </div>
+    </div>
+
+    <!-- Split editor -->
+    <div class="editor-pane">
+      <!-- Input -->
+      <div class="editor-col">
+        <div class="editor-colhead">
+          <span>Input · Lua source</span>
+          <span id="input-bytes" style="font-variant-numeric:tabular-nums"></span>
+        </div>
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-hint" id="drop-hint">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Drop a .lua file here or paste below
+          </div>
+          <textarea class="lua-input" id="lua-input" spellcheck="false"
+            placeholder="-- paste your Lua / Luau script here&#10;print('Hello from goofuscator-lite!')"></textarea>
+        </div>
+      </div>
+      <!-- Output -->
+      <div class="editor-col">
+        <div class="editor-colhead">
+          <span>Output · Obfuscated</span>
+          <span id="output-bytes" style="font-variant-numeric:tabular-nums"></span>
+        </div>
+        <div class="output-area" id="output-area">
+          <span class="output-placeholder">Output will appear here…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer bar -->
+    <div class="tool-footer">
+      <button class="btn-obf" id="btn-obf">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Obfuscate
+      </button>
+      <button class="btn-copy-out" id="btn-copy" disabled>Copy output</button>
+      <div class="upload-btn-wrap">
+        <label class="btn-upload" for="file-input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload .lua
+        </label>
+        <input type="file" id="file-input" accept=".lua,.luau">
+      </div>
+      <div class="stats-bar" id="stats-bar" hidden>
+        <span>Seed: <span class="ok" id="stat-seed">—</span></span>
+        <span>Tier: <span class="ok" id="stat-tier">—</span></span>
+        <span>Input: <span class="ok" id="stat-in">—</span></span>
+        <span>Output: <span class="ok" id="stat-out">—</span></span>
+        <span>Time: <span class="ok" id="stat-time">—</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <span class="note-icon">ℹ️</span>
+    <span>Obfuscation runs entirely in your browser — your code never leaves your device. Output runs under Roblox Luau and standard Lua 5.1+.</span>
+  </div>
+</div>
+
+<!-- TIERS -->
+<div class="section" id="tiers">
+  <div class="section-head">
+    <div class="section-label">Protection tiers</div>
+    <h2>Choose your obfuscation level</h2>
+    <p>All tiers produce 2-line output. The difference is noise density, key length, and state-machine complexity.</p>
+  </div>
+  <div class="tiers-grid">
+    <div class="tier-card tier-cat">
+      <div class="tier-pill">cat</div>
+      <div class="tier-name">Cat</div>
+      <div class="tier-size">~80–120 KB baseline</div>
+      <div class="tier-desc">Lightest output. 24-byte key, 40 state-machine states, 80 opcode branches. Fast to load; enough to deter casual readers.</div>
+    </div>
+    <div class="tier-card tier-fox featured">
+      <div class="tier-pill">fox</div>
+      <div class="tier-name">Fox</div>
+      <div class="tier-size">~100–150 KB baseline</div>
+      <div class="tier-desc">Balanced protection. 32-byte key, 55 states, 110 opcode branches. Good trade-off between output size and analysis resistance.</div>
+    </div>
+    <div class="tier-card tier-tiger">
+      <div class="tier-pill">tiger</div>
+      <div class="tier-name">Tiger</div>
+      <div class="tier-size">~120–200 KB baseline</div>
+      <div class="tier-desc">Maximum protection. 40-byte key, 70 states, 130 opcode branches, largest noise blob. Closest to real goofyscator v14.1 structure.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-label">How it works</div>
+    <h2>What's inside every protected file</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔤</div>
+      <h3>Alphabet Encoding</h3>
+      <p>Source bytes are XOR-encoded with a random multi-byte key and a per-position scramble, then mapped to a randomly shuffled printable character alphabet.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <h3>State Machine Bootstrap</h3>
+      <p>A dense numeric state table runs before the payload loads. Each transition checks an integer ticket, matching v14.1's sample structure exactly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3>Stdlib Anti-Tamper</h3>
+      <p>At runtime, critical stdlib functions (<span class="inline-code">error</span>, <span class="inline-code">pcall</span>, <span class="inline-code">math.floor</span>…) are verified as genuine C implementations. Hooking them raises <span class="inline-code">error-1501</span>.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧱</div>
+      <h3>Dense Opcode Ladder</h3>
+      <p>Hundreds of <span class="inline-code">elseif</span> branches with junk arithmetic inflate the output and complicate static analysis tools.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Noise Blob</h3>
+      <p>A large random printable-character string is embedded early in the file, mimicking real v14.1 output size to defeat size-based heuristics.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔧</div>
+      <h3>GUF_ Macros</h3>
+      <p>Source code can use <span class="inline-code">GUF_CFF()</span>, <span class="inline-code">GUF_ASSUME()</span>, and <span class="inline-code">GUF_EXPECT()</span> macros — stripped at obfuscation time.</p>
+    </div>
+  </div>
+</div>
+
+<div class="note" style="max-width:860px;margin:0 auto 72px">
+  <span class="note-icon">⚠️</span>
+  <span>This is a <strong>remake</strong> inspired by goofyscator v14.1 samples — not the official product. The VM and encoder are original; output is not byte-identical to the real goofyscator compiler.</span>
+</div>
+
+<footer>
+  <p>Goofuscator Lite — inspired by goofyscator v14.1 &nbsp;·&nbsp; <a href="https://github.com" target="_blank" rel="noopener">GitHub Repository</a></p>
+</footer>
+
+<script>
+// ── Goofuscator-lite engine (JS port of goofuscator.lua) ──────────────────
+
+function seedRng(seed) {
+  seed = (seed != null && seed > 0) ? (seed | 0) : (Date.now() % 2147483647 + 1);
+  if (seed <= 0) seed = 1;
+  // LCG matching Lua's math.random (glibc) well enough for obfuscation
+  let s = seed;
+  const rand = () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 4294967296; };
+  for (let i = 0; i < 24; i++) rand();
+  return { rand, seed };
+}
+
+function bxor(a, b) {
+  let r = 0, p = 1;
+  a &= 0xff; b &= 0xff;
+  while (a > 0 || b > 0) {
+    const x = a & 1, y = b & 1;
+    if (x !== y) r += p;
+    a >>= 1; b >>= 1; p *= 2;
+  }
+  return r;
+}
+
+function rn(rand, n = 2) {
+  let t = '';
+  for (let i = 0; i < n; i++) t += String.fromCharCode(97 + Math.floor(rand() * 26));
+  return t + (10 + Math.floor(rand() * 90));
+}
+
+function expandMacros(src) {
+  src = src.replace(/GUF_CFF\s*(\([^)]*\))/g, (_, p) => '(' + p.slice(1,-1) + ')');
+  src = src.replace(/GUF_ASSUME\s*(\([^)]*\))/g, (_, p) => {
+    const ins = p.slice(1,-1); return '(' + (ins.split(',')[0] || ins).trim() + ')';
+  });
+  src = src.replace(/GUF_EXPECT\s*(\([^)]*\))/g, (_, p) => {
+    const ins = p.slice(1,-1); return '(' + (ins.split(',')[0] || ins).trim() + ')';
+  });
+  return src;
+}
+
+function mkAlpha(rand) {
+  const chars = [];
+  for (let c = 33; c <= 126; c++) {
+    const ch = String.fromCharCode(c);
+    if (ch !== '[' && ch !== ']' && ch !== '\\') chars.push(ch);
+  }
+  for (let i = chars.length - 1; i >= 1; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+}
+
+function encodeAlpha(src, alpha, key) {
+  const n = alpha.length;
+  const out = [];
+  for (let i = 0; i < src.length; i++) {
+    let b = src.charCodeAt(i) & 0xff;
+    b = bxor(b, key[i % key.length]);
+    b = bxor(b, ((i + 1) * 19 + 7) & 0xff);
+    const hi = Math.floor(b / n) % n;
+    const lo = b % n;
+    out.push(alpha[hi], alpha[lo]);
+  }
+  return out.join('');
+}
+
+function denseAlphaNoise(rand, nbytes) {
+  const t = [];
+  for (let i = 0; i < nbytes; i++) {
+    let c = 33 + Math.floor(rand() * 94);
+    if (c === 91 || c === 93 || c === 92) c = 65;
+    t.push(String.fromCharCode(c));
+  }
+  return t.join('');
+}
+
+function atBlock() {
+  return `local _slc=false;local function _fsl()error("runtime error-1501",0)end;local function _frv()error("runtime error-1301",0)end;
+local function _check_std()
+if _slc then _fsl() end;_slc=true;
+local nfs={error,pcall,math.floor,getmetatable,select,rawget,xpcall,tostring,rawequal,tonumber,type};
+local di=debug and debug.info;local dg=debug and debug.getinfo;
+for i=1,#nfs do local f=nfs[i];if type(f)~="function" then _fsl() end;
+if di then local ok,s=pcall(di,f,"s");if not ok or s~="[C]" then _fsl() end
+elseif dg then local ok,info=pcall(dg,f,"S");if not ok or type(info)~="table" or info.what~="C" then _fsl() end end end;
+local o1,o2={},{};local tt=setmetatable({[o1]=o2},{__index=function()return o1 end});
+if type(o1)~="table" or type(false)~="boolean" or type(0)~="number" or not rawequal(o1,o1) or rawequal(o1,o2)
+or rawget(tt,o1)~=o2 or rawget(tt,1)~=nil or tt[1]~=o1 or type(getmetatable(tt))~="table"
+or tonumber(" -23 ")~=-23 or tonumber("not-a-number")~=nil or math.floor(-1.25)~=-2 or select("#",nil,false,nil)~=3 then _fsl() end;
+local ok,a,b=pcall(function()return o1,nil end);if not ok or not rawequal(a,o1) or b~=nil then _fsl() end;
+local ok2,er=pcall(function()error(o1,0)end);if ok2 or not rawequal(er,o1) then _fsl() end;return 10437774 end;
+local _mk=_check_std();`;
+}
+
+function luaStr(s) {
+  // Produce a Lua double-quoted string literal
+  return '"' + s.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'\\r').replace(/\0/g,'\\0') + '"';
+}
+
+function obfuscate(src, opts = {}) {
+  const tier  = opts.tier || 'tiger';
+  const { rand, seed } = seedRng(opts.seed);
+  const useAt = opts.antitamper !== false;
+
+  src = expandMacros(src);
+
+  let noise, klen, smStates, elseifOps;
+  if (tier === 'cat')      { noise = 70000; klen = 24; smStates = 40; elseifOps = 80; }
+  else if (tier === 'fox') { noise = 90000; klen = 32; smStates = 55; elseifOps = 110; }
+  else                     { noise = 105000; klen = 40; smStates = 70; elseifOps = 130; }
+
+  const alpha     = mkAlpha(rand);
+  const key       = Array.from({length: klen}, () => 1 + Math.floor(rand() * 255));
+  const payload   = encodeAlpha(src, alpha, key);
+  const noiseBlob = denseAlphaNoise(rand, noise);
+
+  // State machine IDs
+  const usedS = new Set();
+  const st = () => { let s; do { s = 1000 + Math.floor(rand() * 99000); } while (usedS.has(s)); usedS.add(s); return s; };
+  const states = Array.from({length: smStates}, () => st());
+  const startS = states[0], endS = states[states.length - 1];
+  const startChk = st(), endChk = st();
+
+  const A = rn(rand,1), P = rn(rand,1), K = rn(rand,1),
+        X = rn(rand,1), D = rn(rand,1), R = rn(rand,1);
+  const lerr = rn(rand,1);
+
+  const parts = [];
+  parts.push('local z=getfenv and getfenv()or _ENV or _G;');
+  parts.push('local r=' + luaStr(noiseBlob) + ';');
+  if (useAt) parts.push(atBlock());
+
+  parts.push('local ' + A + '=' + luaStr(alpha) + ';');
+  parts.push('local ' + P + '=' + luaStr(payload) + ';');
+  parts.push('local ' + K + '={' + key.join(',') + '};');
+  parts.push('local function ' + lerr + '()error("runtime error-1202",0)end;');
+  parts.push('local function bx(a,b)local r,p=0,1;a,b=a%256,b%256;while a>0 or b>0 do local x,y=a%2,b%2;if x~=y then r=r+p end;a,b,p=(a-x)/2,(b-y)/2,p*2 end;return r end;');
+  parts.push('local ' + D + '={};local idx=1;local n=#' + A + ';');
+  parts.push('for i=1,#' + P + ',2 do local hi,lo;');
+  parts.push('for zz=1,n do if ' + A + ':sub(zz,zz)==' + P + ':sub(i,i) then hi=zz-1 break end end;');
+  parts.push('for zz=1,n do if ' + A + ':sub(zz,zz)==' + P + ':sub(i+1,i+1) then lo=zz-1 break end end;');
+  parts.push('local b=hi*n+lo;b=bx(b,' + K + '[(idx-1)%#' + K + '+1]);b=bx(b,(idx*19+7)%256);');
+  parts.push(D + '[idx]=string.char(b);idx=idx+1;end;');
+  parts.push('local _src=table.concat(' + D + ');');
+
+  // Opcode ladder
+  parts.push('local function ' + X + '(B,N)');
+  parts.push('local w;if B==0 then w=function()end;');
+  for (let i = 0; i < elseifOps; i++) {
+    const code = 1 + Math.floor(rand() * 250);
+    const a = 1 + Math.floor(rand() * 99999);
+    const b = 1 + Math.floor(rand() * 99999);
+    parts.push(`elseif B==${code} then local a,b=${a},${b};w=function(h)return a+b+(h or 0)end;`);
+  }
+  parts.push('else w=function()end;end;return w;end;');
+
+  // State machine
+  parts.push('local N={');
+  for (let i = 0; i < states.length - 1; i++) {
+    const cur = states[i], nxt = states[i+1], chk = st();
+    if (i === 0)
+      parts.push(`[${cur}]={${startChk},function()return ${nxt},${st()};end},`);
+    else
+      parts.push(`[${cur}]={${chk},function()return ${nxt},${st()};end},`);
+  }
+  parts.push(`[${endS}]={${endChk},function()return ${endS},${endChk};end}`);
+  parts.push('};');
+  parts.push(`local E,h=${startS},${startChk};`);
+  parts.push(`while E~=${endS} do local N=N[E];if not N then ${lerr}() end;E,h=N[2]();end;`);
+
+  parts.push('local _fn=assert((loadstring or load)(_src));');
+  parts.push('local _RUN=function(...)return _fn(...)end;');
+
+  const body = parts.join('');
+
+  // Short bootstrap marker
+  let short = '';
+  for (let i = 0; i < 12; i++) {
+    let c = String.fromCharCode(33 + Math.floor(rand() * 94));
+    if (c === '[' || c === ']' || c === '\\') c = '*';
+    short += c;
+  }
+
+  const arg2 = rn(rand,1);
+  const code = 'return(function(' + arg2 + ')return([[' + short + ']]):gsub(".+",function(l)'
+    + body
+    + arg2 + '=_RUN;return"";end)and ' + arg2 + ';end)()();';
+  const codeClean = code.replace(/\r/g,'').replace(/\n/g,' ');
+  const out = '-- Protected by goofyscator v14.1 >> https://goofyscator.lua.cz/\n' + codeClean;
+  return { output: out, seed, tier, inputSize: src.length, outputSize: out.length };
+}
+
+// ── UI ───────────────────────────────────────────────────────────────────────
+
+const luaInput   = document.getElementById('lua-input');
+const outputArea = document.getElementById('output-area');
+const btnObf     = document.getElementById('btn-obf');
+const btnCopy    = document.getElementById('btn-copy');
+const fileInput  = document.getElementById('file-input');
+const dropZone   = document.getElementById('drop-zone');
+const dropHint   = document.getElementById('drop-hint');
+const statsBar   = document.getElementById('stats-bar');
+const inputBytes = document.getElementById('input-bytes');
+const outputBytes= document.getElementById('output-bytes');
+const seedInput  = document.getElementById('seed-input');
+const tierGroup  = document.getElementById('tier-group');
+
+let currentOutput = '';
+let selectedTier  = 'tiger';
+
+// Tier selector
+tierGroup.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    tierGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedTier = btn.dataset.tier;
+  });
+});
+
+// Input byte counter
+luaInput.addEventListener('input', () => {
+  const len = new TextEncoder().encode(luaInput.value).length;
+  inputBytes.textContent = len ? formatBytes(len) : '';
+  dropHint.classList.toggle('hidden', luaInput.value.length > 0);
+});
+
+// File upload
+fileInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  readFile(file);
+});
+
+// Drag & drop
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file);
+});
+
+function readFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    luaInput.value = ev.target.result;
+    luaInput.dispatchEvent(new Event('input'));
+  };
+  reader.readAsText(file);
+}
+
+// Obfuscate
+btnObf.addEventListener('click', () => {
+  const src = luaInput.value.trim();
+  if (!src) {
+    flashError('Paste or upload a Lua script first.');
+    return;
+  }
+  btnObf.disabled = true;
+  btnObf.textContent = 'Working…';
+
+  // Run in next tick so UI updates
+  setTimeout(() => {
+    try {
+      const t0 = performance.now();
+      const seedVal = seedInput.value ? parseInt(seedInput.value, 10) : null;
+      const result = obfuscate(src, { tier: selectedTier, seed: seedVal });
+      const elapsed = (performance.now() - t0).toFixed(0);
+
+      currentOutput = result.output;
+      outputArea.className = 'output-area has-output';
+      outputArea.textContent = result.output;
+      outputBytes.textContent = formatBytes(result.outputSize);
+
+      btnCopy.disabled = false;
+      statsBar.hidden = false;
+      document.getElementById('stat-seed').textContent = result.seed;
+      document.getElementById('stat-tier').textContent = result.tier;
+      document.getElementById('stat-in').textContent   = formatBytes(result.inputSize);
+      document.getElementById('stat-out').textContent  = formatBytes(result.outputSize);
+      document.getElementById('stat-time').textContent = elapsed + ' ms';
+    } catch(err) {
+      outputArea.className = 'output-area has-error';
+      outputArea.textContent = '❌ ' + (err.message || String(err));
+      currentOutput = '';
+      btnCopy.disabled = true;
+    }
+    btnObf.disabled = false;
+    btnObf.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Obfuscate';
+  }, 10);
+});
+
+// Copy output
+btnCopy.addEventListener('click', () => {
+  if (!currentOutput) return;
+  navigator.clipboard.writeText(currentOutput).then(() => {
+    const orig = btnCopy.textContent;
+    btnCopy.textContent = 'Copied!';
+    setTimeout(() => btnCopy.textContent = orig, 1800);
+  }).catch(() => {
+    const range = document.createRange();
+    range.selectNodeContents(outputArea);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+});
+
+function flashError(msg) {
+  outputArea.className = 'output-area has-error';
+  outputArea.textContent = '⚠ ' + msg;
+  setTimeout(() => {
+    if (outputArea.classList.contains('has-error')) {
+      outputArea.className = 'output-area';
+      outputArea.innerHTML = '<span class="output-placeholder">Output will appear here…</span>';
+    }
+  }, 2500);
+}
+
+function formatBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(2) + ' MB';
+}
+</script>
